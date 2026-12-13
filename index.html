@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>The Mystery Adventure: Misi Menaklukkan Dunia Pencacahan</title>
+<meta name="claude:search" content="Game edukasi petualangan 2D untuk siswa SMA kelas 12 tentang kaidah pencacahan: permutasi, kombinasi, aturan perkalian dan penjumlahan. Pemain menjelajahi pulau misterius lewat lima level, menjawab soal pilihan ganda dengan tiga nyawa, skor, efek suara, dan meraih gelar Master Pencacahan. Mirip kuis petualangan atau game belajar matematika.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--panel:#fffaf0;--ink:#2b1d0e;--muted:#6b5a45;--gold:#f5b301;--ok:#1f9d55;--bad:#d64545;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--panel:#2a2236;--ink:#fdf3dc;--muted:#cdbfa6}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(#ffd27a,#ff8a5c 45%,#2a9d8f);background-attachment:fixed}
+#app{max-width:760px;margin:0 auto;padding:12px}
+h1,h2{font-family:Georgia,"Palatino Linotype",serif;margin:.2em 0}
+.hud{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--panel);border-radius:16px;padding:8px 14px;border:3px solid #6b3f1d;font-weight:700;flex-wrap:wrap}
+.bar{flex:1 1 120px;height:12px;background:#0002;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f5b301,#ff6b35);transition:width .6s}
+.card{background:var(--panel);border:3px solid #6b3f1d;border-radius:20px;padding:16px;margin-top:10px;box-shadow:0 6px 0 #6b3f1d55}
+.btn{font:inherit;font-weight:700;border:3px solid #6b3f1d;background:var(--gold);color:#2b1d0e;border-radius:14px;padding:10px 18px;cursor:pointer;box-shadow:0 4px 0 #6b3f1d}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6b3f1d}
+.btn:focus-visible,.opt:focus-visible{outline:4px solid #1d6fd6;outline-offset:2px}
+.center{text-align:center}
+.map{position:relative;height:330px;border-radius:18px;border:3px solid #6b3f1d;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#6fcf7a 0 38%,#f3d79a 39% 46%,transparent 47%),linear-gradient(#3aa6d8,#1c6fa8)}
+.node{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:var(--panel);border:3px solid #6b3f1d;display:grid;place-items:center;font-size:28px}
+.node.done{background:#b7f0c0}.node.lock{filter:grayscale(1);opacity:.7}
+.nl{position:absolute;transform:translate(-50%,0);font-size:11px;font-weight:700;background:#fffa;color:#2b1d0e;border-radius:8px;padding:1px 6px;white-space:nowrap}
+.hero{position:absolute;font-size:38px;transform:translate(-50%,-115%);transition:left 1.4s ease-in-out,top 1.4s ease-in-out;z-index:3;filter:drop-shadow(0 3px 2px #0005)}
+.scene{position:relative;height:130px;border-radius:14px;display:flex;align-items:flex-end;justify-content:space-between;padding:8px 18px;font-size:54px;overflow:hidden;border:3px solid #6b3f1d}
+.scene .deco{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:30px;opacity:.8}
+.story{background:#0003;border-radius:12px;padding:8px 12px;margin:10px 0;line-height:1.5}
+.q{font-size:1.15rem;font-weight:700;line-height:1.45;margin:10px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{font:inherit;text-align:left;background:var(--panel);color:var(--ink);border:3px solid #6b3f1d;border-radius:14px;padding:12px;cursor:pointer;font-weight:600}
+.opt:hover:not(:disabled){background:#ffe9a8;color:#2b1d0e}
+.opt.ok{background:#b7f0c0;color:#12451f}.opt.no{background:#ffc9c9;color:#6b1010}
+.opt b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#6b3f1d;color:#fff;margin-right:8px}
+.fb{margin-top:10px;padding:10px 12px;border-radius:12px;line-height:1.5}
+.fb.ok{background:#b7f0c0;color:#12451f}.fb.no{background:#ffc9c9;color:#6b1010}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pop{animation:pop .5s}@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.ov{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:20;padding:16px}
+.ov .card{max-width:420px;text-align:center}
+.cf{position:fixed;top:-30px;font-size:26px;z-index:30;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.chest{font-size:90px;display:inline-block;animation:bob 1.2s infinite alternate}@keyframes bob{to{transform:translateY(-12px) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const L=[
+{n:"Hutan Permutasi",e:"🌳",bg:"linear-gradient(#5fd38d,#1b6b3a)",ob:"🐍",deco:"🌲🌴🌲🌴🌲",story:"Kamu terdampar di pantai dan masuk ke hutan lebat. Seekor ular penjaga menghalangi jalan. Ia hanya mau minggir jika kamu bisa menghitung susunan dengan benar!",q:[
+["Berapa banyak susunan berbeda yang dapat dibentuk dari huruf A, B, dan C?",["3","6","9","12"],1,"Ada 3 huruf yang disusun semuanya: 3! = 3 × 2 × 1 = 6 susunan (ABC, ACB, BAC, BCA, CAB, CBA)."],
+["Berapa banyak susunan huruf berbeda dari kata “BUKU”?",["24","6","12","8"],2,"Ada 4 huruf dengan huruf U muncul 2 kali. Banyak susunan = 4!/2! = 24/2 = 12."],
+["Dari 5 siswa akan dipilih ketua, wakil ketua, dan sekretaris (urutan jabatan diperhatikan). Berapa banyak cara pemilihannya?",["10","120","60","15"],2,"Urutan penting, jadi permutasi: P(5,3) = 5!/(5−3)! = 5 × 4 × 3 = 60."]]},
+{n:"Gua Kombinasi",e:"🕳️",bg:"linear-gradient(#7a6a9c,#2b2147)",ob:"🦇",deco:"💎🔮💎🔮💎",story:"Di dalam gua yang gelap, kelelawar raksasa menjaga peti kristal. Pilih kristal dengan tepat agar cahayanya menuntunmu keluar!",q:[
+["Dari 5 orang, berapa cara memilih 2 orang?",["10","5","20","25"],0,"Urutan tidak penting, jadi kombinasi: C(5,2) = 5!/(2!·3!) = (5 × 4)/2 = 10."],
+["Dari 6 buku berbeda akan dipilih 3 buku untuk dibawa. Berapa banyak cara memilihnya?",["120","60","18","20"],3,"C(6,3) = 6!/(3!·3!) = (6 × 5 × 4)/(3 × 2 × 1) = 20."],
+["Sebuah tim terdiri dari 2 putra dan 1 putri akan dipilih dari 4 putra dan 3 putri. Berapa banyak tim yang mungkin?",["12","21","18","35"],2,"Pilih putra: C(4,2) = 6. Pilih putri: C(3,1) = 3. Dengan aturan perkalian: 6 × 3 = 18 tim."]]},
+{n:"Jembatan Aturan Perkalian",e:"🌉",bg:"linear-gradient(#8fd3f4,#2f7fb8)",ob:"🐊",deco:"☁️🌤️☁️",story:"Jembatan tali tua terbentang di atas sungai buaya. Setiap papan hanya bisa dilewati jika kamu menghitung semua kemungkinan dengan benar!",q:[
+["Tersedia 3 baju dan 4 celana. Berapa kombinasi pakaian yang dapat dibuat?",["7","12","14","24"],1,"Aturan perkalian: 3 × 4 = 12 kombinasi pakaian."],
+["Sebuah kode PIN terdiri dari 3 angka (0–9), angka boleh berulang. Berapa banyak kode PIN yang mungkin?",["720","100","1.000","900"],2,"Tiap posisi punya 10 pilihan: 10 × 10 × 10 = 1.000."],
+["Berapa banyak bilangan 3 angka berbeda yang dapat disusun dari angka 1, 2, 3, 4, 5 (tanpa pengulangan)?",["125","60","15","20"],1,"Ratusan 5 pilihan, puluhan 4 pilihan, satuan 3 pilihan: 5 × 4 × 3 = 60."]]},
+{n:"Menara Aturan Penjumlahan",e:"🗼",bg:"linear-gradient(#ffb36b,#b5446e)",ob:"🐉",deco:"🔥⭐🔥⭐🔥",story:"Menara kuno menjulang tinggi. Naga penjaganya memberi teka-teki: hitung semua pilihan yang saling lepas untuk membuka tangga berikutnya!",q:[
+["Ada 3 pilihan minuman dan 4 pilihan makanan. Jika hanya memilih satu (minuman atau makanan), berapa banyak pilihan yang tersedia?",["12","7","1","10"],1,"Pilihan saling lepas, jadi dijumlahkan: 3 + 4 = 7."],
+["Dari kota A ke kota B tersedia 4 bus, 3 kereta, dan 2 pesawat. Berapa cara berbeda untuk bepergian dengan satu moda saja?",["24","12","9","7"],2,"Aturan penjumlahan: 4 + 3 + 2 = 9 cara."],
+["Dua dadu dilempar bersamaan. Berapa banyak hasil yang jumlah matanya 4 atau 10?",["3","9","12","6"],3,"Jumlah 4: (1,3), (2,2), (3,1) = 3 hasil. Jumlah 10: (4,6), (5,5), (6,4) = 3 hasil. Kejadian saling lepas: 3 + 3 = 6."]]},
+{n:"Kastil Final",e:"🏰",bg:"linear-gradient(#3b2a6b,#0f0a2a)",ob:"👑",deco:"🌙✨🌙✨🌙",story:"Kastil harta karun berdiri di hadapanmu. Pintu emasnya terkunci oleh 5 segel. Jawab semua soal campuran untuk membukanya dan menjadi Master Pencacahan!",q:[
+["Berapa banyak susunan huruf berbeda dari kata “MATEMATIKA”?",["302.400","151.200","75.600","3.628.800"],1,"Ada 10 huruf: M ada 2, A ada 3, T ada 2. Banyak susunan = 10!/(2!·3!·2!) = 3.628.800/24 = 151.200."],
+["Dari 6 pria dan 4 wanita akan dipilih 3 orang dengan syarat minimal 1 wanita. Berapa banyak cara memilihnya?",["120","80","100","60"],2,"Total tanpa syarat C(10,3) = 120. Tanpa wanita (3 pria) C(6,3) = 20. Minimal 1 wanita = 120 − 20 = 100."],
+["Berapa banyak cara 5 orang duduk mengelilingi meja bundar?",["120","24","60","12"],1,"Permutasi siklis: (5 − 1)! = 4! = 24 cara."],
+["Berapa banyak bilangan genap 3 angka berbeda yang dapat disusun dari angka 1, 2, 3, 4, 5?",["36","30","60","24"],3,"Satuan harus 2 atau 4 (2 pilihan). Ratusan: 4 pilihan tersisa. Puluhan: 3 pilihan. Total 2 × 4 × 3 = 24."],
+["Ada 8 orang yang saling berjabat tangan satu kali dengan setiap orang lainnya. Berapa banyak jabat tangan yang terjadi?",["56","16","64","28"],3,"Setiap jabat tangan melibatkan 2 orang tanpa memperhatikan urutan: C(8,2) = (8 × 7)/2 = 28."]]}
+];
+const POS=[[14,72],[32,38],[52,68],[72,36],[86,62]];
+let S={lv:0,qi:0,lives:3,score:0,base:0,done:0,ans:false};
+const $=document.getElementById("app");
+let AC;
+function snd(t){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const seq=t=="ok"?[[523,0],[659,.12],[784,.24]]:t=="no"?[[220,0],[150,.18]]:[[523,0],[659,.12],[784,.24],[1047,.4],[784,.55],[1047,.7]];seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=t=="no"?"sawtooth":"triangle";o.frequency.value=f;g.gain.setValueAtTime(.15,AC.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d+.25);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+d);o.stop(AC.currentTime+d+.26)})}catch(e){}}
+function confetti(){const em=["🎉","⭐","🪙","✨","💎"];for(let i=0;i<40;i++){const c=document.createElement("div");c.className="cf";c.textContent=em[i%5];c.style.left=Math.random()*100+"vw";c.style.animationDuration=(2+Math.random()*2.5)+"s";c.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),5500)}}
+function hud(){const total=L.length;return `<div class="hud"><span>⭐ Skor: ${S.score}</span><span aria-label="Nyawa">${"❤️".repeat(S.lives)}${"🖤".repeat(3-S.lives)}</span><span>Level ${Math.min(S.lv+1,total)}/${total}</span><div class="bar" title="Progres"><i style="width:${S.done/total*100}%"></i></div></div>`}
+function title(){$.innerHTML=`<div class="card center pop"><div style="font-size:64px">🏝️🧭</div><h1 style="font-size:1.9rem">THE MYSTERY ADVENTURE</h1><h2 style="font-size:1.2rem">Misi Menaklukkan Dunia Pencacahan</h2><p style="line-height:1.6">Kapalmu karam dan kamu terdampar di pulau misterius. Taklukkan 5 wilayah dengan jurus permutasi, kombinasi, aturan perkalian, dan aturan penjumlahan untuk menemukan harta karun!</p><p>❤️❤️❤️ Kamu punya 3 nyawa. Jawaban benar = 100 poin.</p><button class="btn" id="go">🚀 Mulai Petualangan</button></div>`;document.getElementById("go").onclick=()=>{snd("ok");S={lv:0,qi:0,lives:3,score:0,base:0,done:0,ans:false};map(0)}}
+function map(from){const cur=S.lv,p0=POS[Math.max(0,from)],p1=POS[cur];
+$.innerHTML=hud()+`<div class="card"><h2>🗺️ Peta Pulau Misteri</h2><div class="map">${L.map((l,i)=>`<div class="node ${i<S.lv?"done":i>S.lv?"lock":""}" style="left:${POS[i][0]}%;top:${POS[i][1]}%">${i<S.lv?"✅":l.e}</div><div class="nl" style="left:${POS[i][0]}%;top:calc(${POS[i][1]}% + 34px)">${l.n}</div>`).join("")}<div class="hero" id="hero" style="left:${p0[0]}%;top:${p0[1]}%">🧑‍🚀</div></div><p class="center"><b>Tujuan: ${L[cur].e} ${L[cur].n}</b></p><div class="center"><button class="btn" id="enter">Masuk ke ${L[cur].n}</button></div></div>`;
+setTimeout(()=>{const h=document.getElementById("hero");if(h){h.style.left=p1[0]+"%";h.style.top=p1[1]+"%"}},80);
+document.getElementById("enter").onclick=()=>{S.qi=0;S.base=S.score;S.lives=3;level()}}
+function level(){const l=L[S.lv],q=l.q[S.qi];S.ans=false;
+$.innerHTML=hud()+`<div class="card pop"><div class="scene" style="background:${l.bg}"><div class="deco">${l.deco}</div><span id="hero2">🧑‍🚀</span><span>${l.ob}</span></div><div class="story"><b>${l.e} ${l.n}</b> · Soal ${S.qi+1} dari ${l.q.length}<br>${S.qi==0?l.story:"Tantangan berikutnya menantimu!"}</div><div class="q">${q[0]}</div><div class="opts">${q[1].map((o,i)=>`<button class="opt" data-i="${i}"><b>${"ABCD"[i]}</b>${o}</button>`).join("")}</div><div id="fb"></div></div>`;
+document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.i,b))}
+function pick(i,b){if(S.ans)return;const l=L[S.lv],q=l.q[S.qi],fb=document.getElementById("fb");
+if(i==q[2]){S.ans=true;S.score+=100;snd("ok");b.classList.add("ok");document.querySelectorAll(".opt").forEach(x=>x.disabled=true);const last=S.qi==l.q.length-1;
+fb.innerHTML=`<div class="fb ok pop"><b>✅ Benar! +100 poin.</b><br>${q[3]}</div><p class="center"><button class="btn" id="nx">${last?"🏁 Selesaikan "+l.n:"Soal berikutnya"}</button></p>`;
+document.getElementById("nx").onclick=()=>{if(last)finish();else{S.qi++;level()}}}
+else{S.lives--;snd("no");b.classList.add("no");b.disabled=true;b.parentElement.classList.add("shake");setTimeout(()=>b.parentElement.classList.remove("shake"),450);
+if(S.lives<=0){S.ans=true;document.querySelectorAll(".opt").forEach(x=>x.disabled=true);document.querySelector(".hud span:nth-child(2)").textContent="🖤🖤🖤";fb.innerHTML=`<div class="fb no"><b>❌ Salah.</b> ${q[3]}</div><p class="center"><button class="btn" id="rt">💔 Nyawa habis, ulangi level ini</button></p>`;document.getElementById("rt").onclick=()=>{S.score=S.base;S.qi=0;S.lives=3;level()};return}
+document.querySelector(".hud span:nth-child(2)").textContent="❤️".repeat(S.lives)+"🖤".repeat(3-S.lives);
+fb.innerHTML=`<div class="fb no pop"><b>❌ Belum tepat. Nyawa tersisa: ${S.lives}.</b><br>Pembahasan: ${q[3]}<br>Coba pilih jawaban lain!</div>`}}
+function finish(){S.done++;snd("win");confetti();const l=L[S.lv],last=S.lv==L.length-1;
+const o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="card pop"><div class="chest">${last?"💰":"🎉"}</div><h2>${last?"Pintu Harta Karun Terbuka!":l.n+" Taklukkan!"}</h2><p>Skor saat ini: <b>${S.score}</b></p><button class="btn" id="cn">${last?"Lihat Hadiahmu":"Lanjutkan Perjalanan"}</button></div>`;document.body.appendChild(o);
+document.getElementById("cn").onclick=()=>{o.remove();if(last)end();else{S.lv++;map(S.lv-1)}}}
+function end(){confetti();setTimeout(confetti,1500);const max=(L.reduce((a,l)=>a+l.q.length,0))*100;
+$.innerHTML=hud()+`<div class="card center pop"><div class="chest" style="font-size:110px">🏆💰</div><h1>Selamat, kamu adalah<br>“Master Pencacahan”!</h1><p style="line-height:1.6">Harta karun tersembunyi berhasil kamu temukan: 💎 👑 🪙 📜<br>Skor akhir: <b>${S.score}</b> dari ${max} poin.</p><button class="btn" id="ag">🔁 Main Lagi</button></div>`;document.getElementById("ag").onclick=title}
+title();
+</script>
+</body>
+</html>
